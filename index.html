@@ -96,13 +96,51 @@
         const organismoscuenca = new IDEE.layer.WMS({
             url: 'https://gis.miteco.gob.es/geoserver/agua/ows',
                         name: 'ambitos_oocc',
-            legend: 'Confederaciones Hidrograficas (Organismos de Cuenca)',
+            legend: 'Organismos de Cuenca',
             isBase: false,
             format: 'image/png',
         }, {
             opacity: 0.4,
             tiled: false,
         });
+       const OOCC_BACKUP = new IDEE.layer.GeoJSON({
+    name: 'ambitos_oocc_respaldo',
+    url: 'https://raw.githubusercontent.com/Delegacion-Gobierno-Pais-Vasco/informesAGE/main/ambitos_oocc_respaldo.geojson',
+    legend: 'Organismos de Cuenca (respaldo)',
+    extract: true,
+    isBase: false,
+    visibility: false,
+    displayInLayerSwitcher: true
+}, {
+    style: new IDEE.style.Generic({
+        polygon: {
+            fill: {
+                color: function(feature) {
+                    const valor = String(feature.getAttribute('COD_DEMAR') || '');
+
+                    switch (valor) {
+                        case '1':
+                            return '#00FFFF'; // Cyan
+                        case '2':
+                            return '#00FF00'; // Verde
+                        case '3':
+                            return '#FF69B4'; // Rosa
+                        default:
+                            return '#C8C8C8';
+                    }
+                },
+                opacity: 0.2
+            },
+            stroke: {
+                color: '#666666',
+                width: 0.5,
+                opacity: 0.5
+            }
+        }
+    })
+});
+           
+           
 
         // Capa Ferrocarril RFIG (Ajuste clave: CRS y parámetros WMS)
         const ffccRFIG = new IDEE.layer.WMS({
@@ -149,6 +187,30 @@
             crossOrigin: null
         });
 
+         const RFIG_BACKUP = new IDEE.layer.GeoJSON({
+    name: 'RFIG del ferrocarril (respaldo)',
+    url: 'https://raw.githubusercontent.com/Delegacion-Gobierno-Pais-Vasco/informesAGE/refs/heads/main/RFIG_respaldo.geojson',
+    legend: 'RFIG del ferrocarril (respaldo)',
+    extract: true,
+    isBase: false,
+    visibility: false,
+    display: false
+}, {
+    displayInLayerSwitcher: true,
+   style: new IDEE.style.Generic({
+    line: {
+        stroke: {
+            color: '#303030',
+            width: 1
+           // linedash: [10, 5],
+           //linecap: 'round',
+           // linejoin: 'round'
+            
+        }
+    }
+})
+});
+
         // Capa de Unidades Administrativas con estilo 'ua-comparador' (CORRECCIÓN)
         const layerUA = new IDEE.layer.WMS({
             url: 'https://www.ign.es/wms-inspire/unidades-administrativas?',
@@ -172,6 +234,55 @@
         }, {
             tiled: false,
         });
+
+      const DPMT_BACKUP = new IDEE.layer.GeoJSON({
+    name: 'DPMT_respaldo',
+    url: 'https://raw.githubusercontent.com/Delegacion-Gobierno-Pais-Vasco/informesAGE/main/DPMT_respaldo.geojson',
+    legend: 'DPMT (respaldo)',
+    extract: true,
+    isBase: false,
+    visibility: false,
+    displayInLayerSwitcher: true
+}, {
+    style: new IDEE.style.Generic({
+        line: {
+            stroke: {
+                color: function(feature) {
+
+                    const tipo = String(
+                        feature.getAttribute('Tipo_Linea') || ''
+                    ).trim();
+
+                    switch (tipo) {
+                        case 'Límite DPMT aprobado':
+                            return '#32CD32';
+
+                        case 'Límite DPMT provisional o en tramitación':
+                            return '#FFFF00';
+
+                        case 'Límite RM aprobado':
+                            return '#0000FF';
+
+                        case 'Límite RM provisional o en tramitación':
+                            return '#00CED1';
+
+                        case 'Límite SP aprobada':
+                            return '#FF00FF';
+
+                        case 'Límite SP provisional o en tramitación':
+                            return '#FF8C00';
+
+                        default:
+                            return '#808080';
+                    }
+                },
+                width: 3,
+                opacity: 0.8
+            }
+        }
+    })
+});
+       
         const PTSLITORAL = new IDEE.layer.WMS({
             url: 'https://www.geo.euskadi.eus/WMS_PLANGINTZA',
             name: 'I_1_Antolamendu_Eremua_I_1_Ambito_de_Ordenacion',
@@ -194,7 +305,7 @@
         const SAA = new IDEE.layer.WMS({
             url: 'https://plinur.transportes.gob.es/gis/ows?',
             name: 'saerogenerador_envolvente_total',
-            legend: 'Aviación Civil (Aerogeneradores Servidumbres Aeronáuticas',
+            legend: 'Servidumbres para Aerogeneradores',
             format: 'image/png',
             isBase: false,
         }, {
@@ -211,6 +322,28 @@
             tiled: false,
             opacity: 0.5,
         });
+
+          // 2. Definir y configurar la capa WFS
+      const envolventeTotal = new IDEE.layer.WFS({
+    url: 'https://plinur.transportes.gob.es/gis/ows?',
+    name: 'plinur:sa_envolvente_total',
+    legend: 'Envolvente Total Aeronáutica',
+    geometry: 'POLYGON',
+    extract: true
+}, {
+    style: new IDEE.style.Generic({
+        polygon: {
+            fill: {
+                color: '#00FFFF',
+                opacity: 0.2
+            },
+            stroke: {
+                color: '#008080',
+                width: 1
+            }
+        }
+    })
+});
 
         // CAPA GEOJSON AÑADIDA - ZIDN Euskadi    
         const ZIDNEuskadi = new IDEE.layer.GeoJSON({
@@ -379,13 +512,58 @@
                 }
             }),
         });
+        const configurarFallback = ({
+    grupo = null,
+    wms,
+    geojson,
+    nombre,
+    maxErrores = 3
+}) => {
+
+    let errores = 0;
+    let fallbackActivo = false;
+
+    const source = wms.getImpl()?.olLayer?.getSource();
+
+    if (!source) {
+        console.error(`${nombre}: no se encuentra la fuente WMS`);
+        return;
+    }
+
+    source.on('tileloaderror', () => {
+
+        if (fallbackActivo) return;
+
+        errores++;
+
+        if (errores >= maxErrores) {
+
+            fallbackActivo = true;
+
+            console.warn(
+                `${nombre}: sustituyendo WMS por GeoJSON`
+            );
+
+            if (grupo) {
+                grupo.removeLayers([wms]);
+                grupo.addLayers([geojson]);
+            } else {
+                map.removeLayers([wms]);
+                map.addLayers([geojson]);
+            }
+
+            geojson.setVisible(true);
+        }
+    });
+};
         // Crear un grupo de capas
 
         // Añadir capas al mapa (incluyendo las nuevas capas GeoJSON)
 
         map.addLayers([
-            organismoscuenca,
-            layerUA,
+            //organismoscuenca,
+            //OOCC_BACKUP,
+            //layerUA,
             //DPMT,
             //PTSLITORAL,
             //ffccRFIG, 
@@ -398,7 +576,7 @@
             //ffcctramificacion,
             //Buffer100FFCC                
         ]);
-
+           
         const Costas = new IDEE.layer.LayerGroup({
             name: 'Costas',           // Nombre del grupo de capas
             legend: 'Capas de Costas',  // Leyenda asociada al grupo
@@ -426,9 +604,53 @@
                 opacity: 0.2,
             },
 
-            layers: [Munexen, SAA, SA]     // Capas que pertenecen al grupo 
+            layers: [Munexen, envolventeTotal, SAA]     // Capas que pertenecen al grupo 
         });
-        map.addLayers([Costas, Defensa, Ferrocarriles, AviacionCivil, mascaraext]);
+        
+        const ConfederacionesHidrograficas = new IDEE.layer.LayerGroup({
+            name: 'ConfederacionesHidrograficas',           // Nombre del grupo de capas
+            legend: 'Capas de Confederaciones Hidrográficas',  // Leyenda asociada al grupo
+            layers: [organismoscuenca],     // Capas que pertenecen al grupo
+        });
+        const CapasBase = new IDEE.layer.LayerGroup({
+    name: 'CapasBase',
+    legend: 'Capas Base',
+    layers: [
+        layerUA,
+        mascaraext
+    ]
+    });
+        map.addLayers([
+    ConfederacionesHidrograficas,
+    AviacionCivil,
+    Defensa,
+    Ferrocarriles,
+    Costas,
+    CapasBase
+    ]);
+        configurarFallback({
+    grupo: ConfederacionesHidrograficas,
+    wms: organismoscuenca,
+    geojson: OOCC_BACKUP,
+    nombre: 'Organismos de Cuenca',
+    maxErrores: 3
+});
+
+configurarFallback({
+    grupo: Ferrocarriles,
+    wms: ffcctramificacion,
+    geojson: RFIG_BACKUP,
+    nombre: 'RFIG',
+    maxErrores: 3
+});
+
+configurarFallback({
+    grupo: Costas,
+    wms: DPMT,
+    geojson: DPMT_BACKUP,
+    nombre: 'DPMT',
+    maxErrores: 3
+});
 
         // Plugin Layerswitcher
         const layerswitcher = new IDEE.plugin.Layerswitcher({
