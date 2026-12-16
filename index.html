@@ -323,7 +323,7 @@
             opacity: 0.5,
         });
 
-          // 2. Definir y configurar la capa WFS
+          // 2. Definir y configurar las capas WFS
       const envolventeTotal = new IDEE.layer.WFS({
     url: 'https://plinur.transportes.gob.es/gis/ows?',
     name: 'plinur:sa_envolvente_total',
@@ -334,18 +334,61 @@
     style: new IDEE.style.Generic({
         polygon: {
             fill: {
-                color: '#00FFFF',
-                opacity: 0.2
+                color: '#FFC067',
+                opacity: 0.4
             },
             stroke: {
-                color: '#008080',
-                width: 1
+                color: '#FFC067',
+                width: 2
             }
         }
     })
 });
-
-        // CAPA GEOJSON AÑADIDA - ZIDN Euskadi    
+const envolventeAero = new IDEE.layer.WFS({
+    url: 'https://plinur.transportes.gob.es/gis/ows?',
+    name: 'plinur:saerogenerador_envolvente_total',
+    legend: 'Envolvente Aeronáutica para Aerogeneradores',
+    geometry: 'POLYGON',
+    extract: true
+}, {
+    style: new IDEE.style.Generic({
+        polygon: {
+           
+            stroke: {
+                color: '#FFC067',
+                width: 3
+            }
+        }
+    })
+});
+    const Munexen2 = new IDEE.layer.WFS({
+    url: 'https://plinur.transportes.gob.es/gis/ows?',
+    name: 'plinur:ssaa_municipios_exentos',
+    legend: 'Municipios exentos de informe de la DG Aviación Civil',
+    geometry: 'POLYGON',
+    extract: true
+}, {
+    style: new IDEE.style.Generic({
+        polygon: {
+            fill: {
+                color: '#FFF',
+                opacity: 0.3,
+                pattern: {
+                    name: 'hatch',
+                    scale: 1.5,
+                    rotation: 45,
+                    size:1,
+                    color: '#FFC067'
+                }
+            },
+            stroke: {
+                color: '#FFC067',
+                width: 2
+            }
+        }
+    })
+});    
+// CAPA GEOJSON AÑADIDA - ZIDN Euskadi    
         const ZIDNEuskadi = new IDEE.layer.GeoJSON({
             name: 'Zonas de Interés para la Defensa Nacional en Euskadi',
             url: 'https://raw.githubusercontent.com/Delegacion-Gobierno-Pais-Vasco/informesAGE/refs/heads/main/ZIDN%20Euskadi.geojson',
@@ -604,7 +647,7 @@
                 opacity: 0.2,
             },
 
-            layers: [Munexen, envolventeTotal, SAA]     // Capas que pertenecen al grupo 
+            layers: [envolventeTotal, envolventeAero, Munexen2],     // Capas que pertenecen al grupo 
         });
         
         const ConfederacionesHidrograficas = new IDEE.layer.LayerGroup({
