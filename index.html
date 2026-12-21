@@ -329,7 +329,40 @@
         });
 
           // 2. Definir y configurar las capas WFS
-      const envolventeTotal = new IDEE.layer.WFS({
+     
+         // Avión naranja oscuro, pequeño y semitransparente
+// Patrón con fondo naranja y aviones girados 45°
+const avionSVG = `
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="90" height="90"
+     viewBox="0 0 90 90">
+
+  <!-- Fondo naranja semitransparente -->
+  <rect width="90" height="90"
+        fill="#FFC067"
+        fill-opacity="0.30"/>
+
+  <!-- Avión pequeño, girado 45 grados -->
+  <g transform="translate(45 45) rotate(-45) scale(0.02) translate(-256 -256)">
+    <path
+      fill="#C77716"
+      fill-opacity="0.45"
+      d="M480 192H365.71L260.61 8.06A16 16 0 0 0 246.71 0h-31.4
+      a8 8 0 0 0-7.88 9.31L240 192H112L68.8 134.4
+      A16 16 0 0 0 56 128H24a8 8 0 0 0-7.76 9.94L48 256
+      16.24 374.06A8 8 0 0 0 24 384h32a16 16 0 0 0 12.8-6.4
+      L112 320h128l-32.57 182.69a8 8 0 0 0-7.88 9.31h31.4
+      a16 16 0 0 0 13.9-8.06L365.71 320H480
+      a32 32 0 0 0 32-32v-64a32 32 0 0 0-32-32z"/>
+  </g>
+
+</svg>`;
+
+const avionDataURL =
+    'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(avionSVG);
+
+const envolventeTotal = new IDEE.layer.WFS({
     url: 'https://plinur.transportes.gob.es/gis/ows?',
     name: 'plinur:sa_envolvente_total',
     legend: 'Envolvente Total Aeronáutica',
@@ -339,22 +372,22 @@
     style: new IDEE.style.Generic({
         polygon: {
             fill: {
-                color: '#FFC067',
-                opacity: 0.4,
-            // Patrón de aviones
-      pattern: {
-    name: 'IMAGE',
-    src: 'https://raw.githubusercontent.com/Delegacion-Gobierno-Pais-Vasco/informesAGE/main/avion.png',
-    size: [10, 10],
-    repeat: [30, 30],
-    opacity: 1
-}
-    },
+    color: '#FFC067',
+    opacity: 1,
 
-    // Borde del polígono
+    pattern: {
+        name: 'IMAGE',
+        src: avionDataURL,
+        size: [90, 90],
+        repeat: [90, 90],
+        opacity: 1
+    }
+},
+
             stroke: {
                 color: '#FFC067',
-                width: 3
+                width: 2,
+                opacity: 0.8
             }
         }
     })
