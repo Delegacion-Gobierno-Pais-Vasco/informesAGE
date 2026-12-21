@@ -13,7 +13,7 @@
     <link href="https://componentes.idee.es/api-idee/plugins/help/help.ol.min.css" rel="stylesheet" />
     <link href="https://componentes.idee.es/api-idee/plugins/vectorsmanagement/vectorsmanagement.ol.min.css"
         rel="stylesheet" />
-
+    <link href="https://componentes.idee.es/api-idee/plugins/printviewmanagement/printviewmanagement.ol.min.css" rel="stylesheet" />
 
     <style type="text/css">
         html,
@@ -77,7 +77,8 @@
     <script type="text/javascript" src="https://componentes.idee.es/api-idee/plugins/help/help.ol.min.js"></script>
     <script type="text/javascript"
         src="https://componentes.idee.es/api-idee/plugins/vectorsmanagement/vectorsmanagement.ol.min.js"></script>
-    <!-- <script src="https://cdn.jsdelivr.net/npm/osmtogeojson/osmtogeojson.min.js"></script> -->
+    <script type="text/javascript" src="https://componentes.idee.es/api-idee/plugins/printviewmanagement/printviewmanagement.ol.min.js"></script>
+        <!-- <script src="https://cdn.jsdelivr.net/npm/osmtogeojson/osmtogeojson.min.js"></script> -->
     <script type="text/javascript">
 
         const map = IDEE.map({
@@ -339,11 +340,21 @@
         polygon: {
             fill: {
                 color: '#FFC067',
-                opacity: 0.4
-            },
+                opacity: 0.4,
+            // Patrón de aviones
+      pattern: {
+    name: 'IMAGE',
+    src: 'https://raw.githubusercontent.com/Delegacion-Gobierno-Pais-Vasco/informesAGE/main/avion.png',
+    size: [10, 10],
+    repeat: [30, 30],
+    opacity: 1
+}
+    },
+
+    // Borde del polígono
             stroke: {
                 color: '#FFC067',
-                width: 2
+                width: 3
             }
         }
     })
@@ -734,7 +745,10 @@ content: '<div><h2 style="text-align:center;color:#fff;background-color:#364b5f;
         });
 
         map.addPlugin(mp2);
-
+        const printviewmanagement = new IDEE.plugin.PrintViewManagement({
+             position: 'TL',
+        });
+        map.addPlugin(printviewmanagement);
     </script>
 </body>
 
